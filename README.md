@@ -37,4 +37,4 @@ Added 2026-11-28: 笹塚-terminating local trains to the 馬喰横山 timetable,
 The app displays Toei line-wide service status for Shinjuku and Asakusa routes.
 It refreshes while open and shows unavailable if the response is missing, expired, or inaccessible.
 Source: [Toei / Public Transportation Open Data Center](https://ckan.odpt.org/dataset/r_train_status-toei), CC BY 4.0.
-Departure times remain scheduled times; the widget does not display live status.
+The widget also displays Toei line status and its update time. WidgetKit controls refresh timing; expired information is marked unavailable. Departure times remain scheduled times.

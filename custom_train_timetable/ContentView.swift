@@ -85,7 +85,8 @@ struct ContentView: View {
             }
             Section("ウィジェット") {
                 BakuroWidgetContent(route: route,
-                    departures: BakuroTimetable.nextDepartures(for: route, after: now, count: 3), compact: false)
+                    departures: BakuroTimetable.nextDepartures(for: route, after: now, count: 3),
+                    serviceStatus: serviceStatus, statusDate: now, compact: false)
                     .padding(12).frame(height: 160)
                     .background { BakuroWidgetBackground().clipShape(RoundedRectangle(cornerRadius: 20)) }
                     .environment(\.colorScheme, .dark)
@@ -125,61 +126,4 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-}
-
-
-extension BakuroRoute {
-    var toeiRailway: String? {
-        switch self {
-        case .bakuroyokoyama, .ichigaya: return "odpt.Railway:Toei.Shinjuku"
-        case .mitaToHigashinihombashi, .higashinihombashiToMita: return "odpt.Railway:Toei.Asakusa"
-        case .bakurocho: return nil
-        }
-    }
-}
-
-struct ToeiServiceStatus: Decodable {
-    let railway: String
-    let generatedAt: Date
-    let validUntil: Date
-    let message: String
-
-    private enum CodingKeys: String, CodingKey {
-        case railway = "odpt:railway", generatedAt = "dc:date", validUntil = "dct:valid"
-        case text = "odpt:trainInformationText"
-    }
-    private struct LocalizedText: Decodable { let ja: String }
-
-    init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        railway = try values.decode(String.self, forKey: .railway)
-        let formatter = ISO8601DateFormatter()
-        guard let generated = formatter.date(from: try values.decode(String.self, forKey: .generatedAt)),
-              let valid = formatter.date(from: try values.decode(String.self, forKey: .validUntil)) else {
-            throw DecodingError.dataCorruptedError(forKey: .generatedAt, in: values, debugDescription: "Invalid service timestamp")
-        }
-        generatedAt = generated
-        validUntil = valid
-        message = try values.decode(LocalizedText.self, forKey: .text).ja
-    }
-
-    static func parse(_ data: Data, railway: String, now: Date = Date()) throws -> ToeiServiceStatus {
-        let values = try JSONDecoder().decode([ToeiServiceStatus].self, from: data)
-        guard let status = values.first(where: { $0.railway == railway && !$0.message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
-              status.validUntil > now, status.generatedAt <= now.addingTimeInterval(60) else {
-            throw URLError(.cannotParseResponse)
-        }
-        return status
-    }
-
-    static func fetch(railway: String) async throws -> ToeiServiceStatus {
-        let url = URL(string: "https://api-public.odpt.org/api/v4/odpt:TrainInformation?odpt:operator=odpt.Operator:Toei")!
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
-            throw URLError(.badServerResponse)
-        }
-        return try parse(data, railway: railway)
-    }
 }

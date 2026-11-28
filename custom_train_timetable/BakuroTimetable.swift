@@ -630,18 +630,29 @@ struct BakuroWidgetBackground: View {
 struct BakuroWidgetContent: View {
     let route: BakuroRoute
     let departures: [BakuroDeparture]
+    var serviceStatus: ToeiServiceStatus? = nil
+    var statusDate: Date = .now
     var compact = true
+
+    private var validStatus: ToeiServiceStatus? {
+        guard let status = serviceStatus, let railway = route.toeiRailway,
+              status.isValid(for: railway, at: statusDate) else { return nil }
+        return status
+    }
 
     var body: some View {
         Group {
             if compact {
                 compactContent
             } else {
-                HStack(alignment: .top, spacing: 14) {
-                    primaryContent
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    upcomingContent
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .top, spacing: 14) {
+                        primaryContent
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        upcomingContent
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    }
+                    if route.toeiRailway != nil { statusContent }
                 }
             }
         }
@@ -735,7 +746,7 @@ struct BakuroWidgetContent: View {
                 Text(next.date, style: .timer)
                     .font(.system(size: 29, weight: .heavy, design: .rounded))
                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
-                if let second = departures.dropFirst().first {
+                if route.toeiRailway == nil, let second = departures.dropFirst().first {
                     HStack(spacing: 4) {
                         Text("次")
                         Text(second.date, formatter: BakuroTimetable.timeFormatter).monospacedDigit()
@@ -744,7 +755,87 @@ struct BakuroWidgetContent: View {
             } else {
                 Text("対象列車なし").font(.subheadline)
             }
+            if route.toeiRailway != nil { statusContent }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var statusContent: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            if let status = validStatus {
+                Text("運行: \(status.message)")
+                    .lineLimit(compact ? 2 : 1)
+                Text("都営 · \(status.generatedAt, formatter: BakuroTimetable.timeFormatter) 更新")
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("運行情報を取得できません")
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+        }
+        .font(.system(size: 9, weight: .medium))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("widget-service-status")
+    }
+}
+
+
+extension BakuroRoute {
+    var toeiRailway: String? {
+        switch self {
+        case .bakuroyokoyama, .ichigaya: return "odpt.Railway:Toei.Shinjuku"
+        case .mitaToHigashinihombashi, .higashinihombashiToMita: return "odpt.Railway:Toei.Asakusa"
+        case .bakurocho: return nil
+        }
+    }
+}
+
+struct ToeiServiceStatus: Decodable {
+    let railway: String
+    let generatedAt: Date
+    let validUntil: Date
+    let message: String
+
+    private enum CodingKeys: String, CodingKey {
+        case railway = "odpt:railway", generatedAt = "dc:date", validUntil = "dct:valid"
+        case text = "odpt:trainInformationText"
+    }
+    private struct LocalizedText: Decodable { let ja: String }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        railway = try values.decode(String.self, forKey: .railway)
+        let formatter = ISO8601DateFormatter()
+        guard let generated = formatter.date(from: try values.decode(String.self, forKey: .generatedAt)),
+              let valid = formatter.date(from: try values.decode(String.self, forKey: .validUntil)) else {
+            throw DecodingError.dataCorruptedError(forKey: .generatedAt, in: values, debugDescription: "Invalid service timestamp")
+        }
+        generatedAt = generated
+        validUntil = valid
+        message = try values.decode(LocalizedText.self, forKey: .text).ja
+    }
+
+    func isValid(for railway: String, at date: Date) -> Bool {
+        self.railway == railway && !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && validUntil > date && generatedAt <= date.addingTimeInterval(60)
+    }
+
+    static func parse(_ data: Data, railway: String, now: Date = Date()) throws -> ToeiServiceStatus {
+        let values = try JSONDecoder().decode([ToeiServiceStatus].self, from: data)
+        guard let status = values.first(where: { $0.isValid(for: railway, at: now) }) else {
+            throw URLError(.cannotParseResponse)
+        }
+        return status
+    }
+
+    static func fetch(railway: String) async throws -> ToeiServiceStatus {
+        let url = URL(string: "https://api-public.odpt.org/api/v4/odpt:TrainInformation?odpt:operator=odpt.Operator:Toei")!
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+        return try parse(data, railway: railway)
     }
 }
