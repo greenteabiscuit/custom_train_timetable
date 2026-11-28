@@ -29,10 +29,9 @@ final class custom_train_timetableTests: XCTestCase {
         XCTAssertEqual(weekday.filter { !$0.express && $0.destination == "新宿" }.map(\.time), ["16:30", "17:13", "00:13"])
         XCTAssertEqual(weekday.filter(\.express).map(\.time), ["07:27", "09:19", "09:38", "10:05", "17:34"])
         XCTAssertEqual(weekday.first { $0.time == "09:19" }?.destination, "橋本")
-        XCTAssertEqual(weekday.filter { !$0.express && $0.destination == "笹塚" }.count, 94)
-        XCTAssertEqual(weekday.first?.time, "05:10")
+        XCTAssertFalse(weekday.contains { !$0.express && $0.destination == "笹塚" })
         let holiday = BakuroTimetable.schedule(for: .bakuroyokoyama, on: sunday)
-        XCTAssertEqual(holiday.filter { !$0.express && $0.destination == "笹塚" }.count, 67)
+        XCTAssertFalse(holiday.contains { !$0.express && $0.destination == "笹塚" })
         XCTAssertEqual(holiday.filter { !$0.express && $0.destination == "新宿" }.count, 19)
         XCTAssertEqual(holiday.filter(\.express).map(\.time), ["07:18", "08:24", "09:24", "10:30"])
         XCTAssertEqual(holiday.first { $0.time == "07:18" }?.destination, "京王多摩センター")
@@ -43,17 +42,17 @@ final class custom_train_timetableTests: XCTestCase {
             XCTAssertEqual(BakuroTimetable.dayType(on: date(day + " 12:00:00")), .holiday)
         }
         XCTAssertEqual(BakuroTimetable.dayType(on: date("2026-11-02 12:00:00")), .weekday)
-        XCTAssertEqual(BakuroTimetable.schedule(for: .bakuroyokoyama, on: date("2026-11-03 12:00:00")).count, 90)
+        XCTAssertEqual(BakuroTimetable.schedule(for: .bakuroyokoyama, on: date("2026-11-03 12:00:00")).count, 23)
     }
 
     func testMidnightKeepsPreviousServiceDayThenChangesToHoliday() {
         let next = BakuroTimetable.nextDepartures(for: .bakuroyokoyama, after: date("2026-11-02 23:59:00"))
         XCTAssertEqual(next[0].date, date("2026-11-03 00:13:00"))
         XCTAssertEqual(next[0].train.day, .weekday)
-        XCTAssertEqual(next[1].date, date("2026-11-03 05:10:00"))
+        XCTAssertEqual(next[1].date, date("2026-11-03 07:10:00"))
         XCTAssertEqual(next[1].train.day, .holiday)
         let afterDeparture = BakuroTimetable.nextDepartures(for: .bakuroyokoyama, after: date("2026-11-03 00:13:01"))
-        XCTAssertEqual(afterDeparture[0].date, date("2026-11-03 05:10:00"))
+        XCTAssertEqual(afterDeparture[0].date, date("2026-11-03 07:10:00"))
         let jr = BakuroTimetable.nextDepartures(for: .bakurocho, after: date("2026-11-02 23:59:00"))
         XCTAssertEqual(jr.map(\.date), [date("2026-11-03 00:00:00"), date("2026-11-03 00:24:00")])
     }
@@ -61,7 +60,7 @@ final class custom_train_timetableTests: XCTestCase {
     func testConstructionDayAppliesOnlyToJRAndRollsOverAtThreeAM() {
         let day = date("2026-11-07 12:00:00")
         XCTAssertEqual(BakuroTimetable.schedule(for: .bakurocho, on: day).count, 115)
-        XCTAssertEqual(BakuroTimetable.schedule(for: .bakuroyokoyama, on: day).count, 90)
+        XCTAssertEqual(BakuroTimetable.schedule(for: .bakuroyokoyama, on: day).count, 23)
         let next = BakuroTimetable.nextDepartures(for: .bakurocho, after: date("2026-11-07 00:01:00"))
         XCTAssertEqual(next[0].date, date("2026-11-07 00:24:00"))
         XCTAssertEqual(next[0].train.day, .weekday)
@@ -71,10 +70,10 @@ final class custom_train_timetableTests: XCTestCase {
 
     func testCountdownRecreatesDatesOnFutureDaysAndDoesNotRepeatDepartedTrains() {
         let next = BakuroTimetable.nextDepartures(for: .bakuroyokoyama, after: date("2026-11-02 07:27:01"))
-        XCTAssertEqual(next.map(\.date), [date("2026-11-02 07:36:00"), date("2026-11-02 07:43:00")])
+        XCTAssertEqual(next.map(\.date), [date("2026-11-02 09:19:00"), date("2026-11-02 09:38:00")])
         let later = BakuroTimetable.nextDepartures(for: .bakuroyokoyama, after: date("2026-11-04 17:34:01"))
-        XCTAssertEqual(later[0].date, date("2026-11-04 17:39:00"))
-        XCTAssertEqual(later[1].date, date("2026-11-04 17:50:00"))
+        XCTAssertEqual(later[0].date, date("2026-11-05 00:13:00"))
+        XCTAssertEqual(later[1].date, date("2026-11-05 07:27:00"))
         XCTAssertTrue(BakuroTimetable.nextDepartures(for: .bakurocho, after: .now, count: 0).isEmpty)
     }
     func testAirportExpressSchedulesAndNextDay() {
@@ -105,5 +104,12 @@ final class custom_train_timetableTests: XCTestCase {
         XCTAssertThrowsError(try ToeiServiceStatus.parse(json, railway: "unknown", now: date("2026-11-28 12:01:00")))
         XCTAssertNil(BakuroRoute.bakurocho.toeiRailway)
         XCTAssertEqual(BakuroRoute.mitaToHigashinihombashi.toeiRailway, "odpt.Railway:Toei.Asakusa")
+    }
+    func testToeiBadgeClassification() {
+        XCTAssertEqual(ToeiStatusPresentation.classify("現在、１５分以上の遅延はありません。"), .normal)
+        XCTAssertEqual(ToeiStatusPresentation.classify("現在、平常どおり運転しています。"), .normal)
+        XCTAssertEqual(ToeiStatusPresentation.classify("現在、１５分以上の遅延はありません。ただし、一部列車が運休しています。"), .disrupted)
+        XCTAssertEqual(ToeiStatusPresentation.classify("一部列車に遅れが出ています。"), .disrupted)
+        XCTAssertEqual(ToeiStatusPresentation.classify("全線で運転を見合わせています。"), .suspended)
     }
 }

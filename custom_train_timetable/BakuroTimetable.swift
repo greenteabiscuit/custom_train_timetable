@@ -10,7 +10,7 @@ enum BakuroRoute: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var isAirport: Bool { self == .mitaToHigashinihombashi || self == .higashinihombashiToMita }
-    var summary: String { isAirport ? "エアポート快特" : self == .bakurocho ? "東京止まり" : (self == .ichigaya ? "本八幡方面・急行" : "新宿・笹塚止まり／急行") }
+    var summary: String { isAirport ? "エアポート快特" : self == .bakurocho ? "東京止まり" : (self == .ichigaya ? "本八幡方面・急行" : "新宿止まり・急行") }
     var line: String { isAirport ? "都営浅草線" : self == .bakurocho ? "総武快速線" : "都営新宿線" }
     var code: String { isAirport ? "A" : self == .bakurocho ? "JO" : "S" }
     var path: String {
@@ -132,167 +132,6 @@ enum BakuroTimetable {
 
     // BEGIN VERIFIED DATA — official timetables checked 2026-11-02.
     static let normal: [BakuroTrain] = [
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 310, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 326, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 338, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 350, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 362, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 386, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 407, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 421, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 427, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 434, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 445, destination: "笹塚", note: "岩本町で急行の通過待ち"),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 456, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 463, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 467, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 476, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 479, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 482, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 486, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 493, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 500, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 507, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 511, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 519, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 523, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 528, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 541, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 551, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 556, destination: "笹塚", note: "岩本町で急行の通過待ち"),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 568, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 576, destination: "笹塚", note: "岩本町で急行の通過待ち"),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 587, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 602, destination: "笹塚", note: "岩本町で急行の通過待ち"),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 616, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 635, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 647, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 665, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 677, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 695, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 707, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 725, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 737, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 755, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 767, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 785, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 797, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 815, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 827, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 845, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 857, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 875, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 887, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 905, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 917, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 929, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 946, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 958, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 969, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 985, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 997, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1011, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1019, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1028, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1039, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1042, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1049, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1059, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1070, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1079, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1089, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1098, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1107, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1117, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1127, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1137, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1148, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1158, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1169, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1188, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1208, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1235, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1256, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1270, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1284, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1298, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1312, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1322, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1331, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1343, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1354, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1366, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1388, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1401, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1414, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .weekday, minute: 1427, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 310, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 326, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 338, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 350, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 362, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 374, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 387, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 410, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 420, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 436, destination: "笹塚", note: "岩本町で急行の通過待ち"),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 450, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 455, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 460, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 471, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 491, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 496, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 515, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 538, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 544, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 570, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 582, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 605, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 622, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 635, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 658, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 686, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 696, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 718, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 745, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 756, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 778, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 805, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 816, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 838, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 865, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 892, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 931, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 952, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 974, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 996, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1012, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1018, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1039, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1045, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1055, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1071, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1076, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1109, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1115, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1134, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1154, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1173, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1194, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1214, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1250, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1266, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1285, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1304, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1314, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1324, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1344, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1354, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1365, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1388, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1401, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1414, destination: "笹塚", note: ""),
-        BakuroTrain(route: .bakuroyokoyama, day: .holiday, minute: 1427, destination: "笹塚", note: ""),
         BakuroTrain(route: .mitaToHigashinihombashi, day: .weekday, minute: 608, destination: "成田空港"),
         BakuroTrain(route: .mitaToHigashinihombashi, day: .weekday, minute: 645, destination: "成田空港"),
         BakuroTrain(route: .mitaToHigashinihombashi, day: .weekday, minute: 684, destination: "成田空港"),
@@ -761,20 +600,32 @@ struct BakuroWidgetContent: View {
     }
 
     private var statusContent: some View {
-        VStack(alignment: .leading, spacing: 1) {
+        HStack(alignment: .center, spacing: 5) {
             if let status = validStatus {
-                Text("運行: \(status.message)")
-                    .lineLimit(compact ? 2 : 1)
-                Text("都営 · \(status.generatedAt, formatter: BakuroTimetable.timeFormatter) 更新")
-                    .foregroundStyle(.secondary)
+                let presentation = status.presentation
+                HStack(spacing: 3) {
+                    Image(systemName: presentation == .normal ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    Text(presentation == .normal ? "15分以上の遅延なし" : "運行情報あり")
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                }
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(presentation == .normal ? Color.green : presentation == .suspended ? Color.red : Color.yellow)
+                .padding(.horizontal, 5).padding(.vertical, 3)
+                .background((presentation == .normal ? Color.green : presentation == .suspended ? Color.red : Color.yellow).opacity(0.16), in: Capsule())
+                if !compact && presentation != .normal {
+                    Text(status.message).font(.system(size: 9)).lineLimit(1)
+                }
+                Text("\(status.generatedAt, formatter: BakuroTimetable.timeFormatter)")
+                    .font(.system(size: 9)).foregroundStyle(.secondary)
+                    .fixedSize()
             } else {
-                Text("運行情報を取得できません")
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                Label("運行情報なし", systemImage: "questionmark.circle")
+                    .font(.system(size: 9, weight: .medium)).foregroundStyle(.secondary)
             }
         }
-        .font(.system(size: 9, weight: .medium))
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(validStatus.map { "都営運行情報: \($0.message)" } ?? "運行情報を取得できません")
         .accessibilityIdentifier("widget-service-status")
     }
 }
@@ -787,6 +638,21 @@ extension BakuroRoute {
         case .mitaToHigashinihombashi, .higashinihombashiToMita: return "odpt.Railway:Toei.Asakusa"
         case .bakurocho: return nil
         }
+    }
+}
+
+enum ToeiStatusPresentation: Equatable {
+    case normal, disrupted, suspended
+
+    static func classify(_ message: String) -> Self {
+        let text = message.precomposedStringWithCompatibilityMapping
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        // Match the complete message: a normal phrase followed by a warning is not normal.
+        let normalMessages = ["現在、15分以上の遅延はありません。", "現在、15分以上の遅延はありません",
+                              "現在、平常どおり運転しています。", "現在、平常どおり運転しています"]
+        if normalMessages.contains(text) { return .normal }
+        if text.contains("運転見合わせ") || text.contains("運転を見合わせ") || text.contains("運転を中止") { return .suspended }
+        return .disrupted
     }
 }
 
@@ -814,6 +680,8 @@ struct ToeiServiceStatus: Decodable {
         validUntil = valid
         message = try values.decode(LocalizedText.self, forKey: .text).ja
     }
+
+    var presentation: ToeiStatusPresentation { .classify(message) }
 
     func isValid(for railway: String, at date: Date) -> Bool {
         self.railway == railway && !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

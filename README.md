@@ -32,7 +32,7 @@ Weekday and weekend/holiday schedules are bundled from the Toei timetables:
 [東日本橋 weekdays](https://www.kotsu.metro.tokyo.jp/subway/timetable/asakusa/A15SD.html),
 and [東日本橋 weekends](https://www.kotsu.metro.tokyo.jp/subway/timetable/asakusa/A15SH.html).
 
-Added 2026-11-28: 笹塚-terminating local trains to the 馬喰横山 timetable, in addition to 新宿-terminating trains and westbound expresses. These are destination-based choices, not a live crowding estimate.
+The 馬喰横山 timetable includes 新宿-terminating trains and westbound express trains, including expresses bound for 笹塚.
 
 The app displays Toei line-wide service status for Shinjuku and Asakusa routes.
 It refreshes while open and shows unavailable if the response is missing, expired, or inaccessible.
