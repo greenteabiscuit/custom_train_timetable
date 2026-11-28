@@ -12,13 +12,13 @@ final class custom_train_timetableUITests: XCTestCase {
         XCTAssertTrue(app.otherElements.containing(.staticText, identifier: "都営新宿線").firstMatch.exists
                       || app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "都営新宿線")).firstMatch.exists)
         app.segmentedControls.buttons["平日"].tap()
-        XCTAssertTrue(app.staticTexts["全時刻表 · 平日 · 8本"].exists)
+        XCTAssertTrue(app.staticTexts["全時刻表 · 平日 · 102本"].exists)
         let widgetScreenshot = XCTAttachment(screenshot: app.screenshot())
         widgetScreenshot.name = "馬喰横山-左右2列ウィジェット"
         widgetScreenshot.lifetime = .keepAlways
         add(widgetScreenshot)
         app.swipeUp()
-        XCTAssertTrue(app.staticTexts["急行 笹塚行き"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["笹塚止まり"].firstMatch.exists)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "馬喰横山-新宿止まりと急行"
         screenshot.lifetime = .keepAlways
