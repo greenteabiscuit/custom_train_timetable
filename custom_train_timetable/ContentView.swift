@@ -104,7 +104,12 @@ struct ContentView: View {
                 BakuroWidgetContent(route: route,
                     departures: live.nextDepartures(for: route, after: now, count: 3),
                     serviceStatus: serviceStatus, statusDate: now, compact: false,
-                    liveStatus: live, referenceDate: now, refreshAction: { Task { await refreshLiveStatus() } })
+                    liveStatus: live, referenceDate: now, refreshAction: {
+                        Task {
+                            if route == .bakurocho { await refreshLiveStatus() }
+                            else { await refreshStatus(for: route) }
+                        }
+                    })
                     .padding(12).frame(height: 160)
                     .background { BakuroWidgetBackground().clipShape(RoundedRectangle(cornerRadius: 20)) }
                     .environment(\.colorScheme, .dark)

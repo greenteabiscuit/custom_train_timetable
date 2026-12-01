@@ -219,9 +219,9 @@ actor JRLiveService {
     }
 }
 
-struct RefreshJRDelayIntent: AppIntent {
-    static var title: LocalizedStringResource = "遅延情報を更新"
-    static var description = IntentDescription("総武快速線の遅延情報を再取得します。")
+struct RefreshServiceStatusIntent: AppIntent {
+    static var title: LocalizedStringResource = "運行情報を更新"
+    static var description = IntentDescription("表示中の路線の運行情報を再取得します。")
     func perform() async throws -> some IntentResult {
         WidgetCenter.shared.reloadTimelines(ofKind: "custom_train_timetable_widget")
         return .result()

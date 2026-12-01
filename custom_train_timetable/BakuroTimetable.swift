@@ -496,39 +496,17 @@ struct BakuroWidgetContent: View {
                 compactContent
             } else {
                 VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .top, spacing: 14) {
-                    primaryContent
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    upcomingContent
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                }
-                    if route.toeiRailway != nil { statusContent }
+                    HStack(alignment: .top, spacing: 14) {
+                        primaryContent
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        upcomingContent
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    }
+                    statusContent
                 }
             }
         }
         .foregroundStyle(.primary)
-    }
-
-    private var liveHeader: some View {
-        HStack(spacing: 4) {
-            Text(liveStatus.label(at: referenceDate))
-                .lineLimit(1).minimumScaleFactor(0.75)
-            Spacer(minLength: 0)
-            if let updated = liveStatus.fetchedAt {
-                Text(updated, formatter: BakuroTimetable.timeFormatter).monospacedDigit()
-            }
-            Group {
-                if let refreshAction {
-                    Button(action: refreshAction) { Image(systemName: "arrow.clockwise") }
-                } else {
-                    Button(intent: RefreshJRDelayIntent()) { Image(systemName: "arrow.clockwise") }
-                }
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("遅延情報を更新")
-        }
-        .font(.system(size: 9, weight: .medium)).foregroundStyle(.secondary)
-        .accessibilityIdentifier("widget-live-status")
     }
 
     private var stationHeader: some View {
@@ -546,17 +524,12 @@ struct BakuroWidgetContent: View {
     }
 
     private var primaryContent: some View {
-        VStack(alignment: .leading, spacing: route == .bakurocho ? 3 : 7) {
+        VStack(alignment: .leading, spacing: 3) {
             stationHeader
-            if route == .bakurocho { liveHeader }
             if let next = departures.first {
                 trainSummary(next, primary: true)
                 Spacer(minLength: 0)
-                Text(next.expectedDate, style: .timer)
-                    .font(.system(size: route == .bakurocho ? 32 : 38, weight: .heavy, design: .rounded))
-                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
-                    .accessibilityLabel("発車まで")
-                    .accessibilityIdentifier("widget-countdown")
+                countdown(next, size: 30)
             } else {
                 Text("対象列車なし").font(.subheadline)
                 Spacer(minLength: 0)
@@ -587,32 +560,41 @@ struct BakuroWidgetContent: View {
                 Text(departure.expectedDate, formatter: BakuroTimetable.timeFormatter)
                     .font(.system(size: primary ? 16 : 15, weight: .bold, design: .rounded))
                     .monospacedDigit().fixedSize()
-                // A shared destination is already shown beside the first departure.
                 if primary || departure.train.destination != departures.first?.train.destination {
                     Text(primary && !departure.train.express && !route.isAirport
                          ? "\(departure.train.destination)止まり" : "\(departure.train.destination)行")
                         .font(.system(size: 12, weight: .semibold))
                         .lineLimit(1).truncationMode(.tail)
+                } else if (departure.delaySeconds ?? 0) > 0 {
+                    Text("予定 \(departure.train.time)")
+                        .font(.system(size: 9)).foregroundStyle(.secondary)
                 }
             }
             .foregroundStyle(primary ? .primary : .secondary)
-            if route == .bakurocho {
-                HStack(spacing: 4) {
-                    Text(departure.delayLabel)
-                        .foregroundStyle((departure.delaySeconds ?? 0) > 0 ? .orange : .secondary)
-                    if (departure.delaySeconds ?? 0) > 0 {
-                        Text("予定 \(departure.train.time)").foregroundStyle(.secondary)
-                    }
+            HStack(spacing: 4) {
+                badge(route.isAirport ? "エアポート快特" : departure.train.express ? "急行" : route == .bakurocho ? "快速" : "各停",
+                      color: departure.train.express ? Color(red: 0.48, green: 0.48, blue: 1) : .primary)
+                badge(departure.train.day.rawValue, color: .secondary)
+                if route == .bakurocho {
+                    badge(departure.delayLabel, color: (departure.delaySeconds ?? 0) > 0 ? .orange : .secondary)
+                        .accessibilityIdentifier("train-delay")
                 }
-                .font(.system(size: 10, weight: .semibold))
-                .lineLimit(1).minimumScaleFactor(0.8)
-                .accessibilityIdentifier("train-delay")
-            } else {
-                HStack(spacing: 4) {
-                    badge(route.isAirport ? "エアポート快特" : departure.train.express ? "急行" : "各停",
-                          color: departure.train.express ? Color(red: 0.48, green: 0.48, blue: 1) : .primary)
-                    badge(departure.train.day.rawValue, color: .secondary)
-                }
+            }
+        }
+    }
+
+    private func countdown(_ departure: BakuroDeparture, size: CGFloat) -> some View {
+        HStack(alignment: .bottom, spacing: 6) {
+            Text(departure.expectedDate, style: .timer)
+                .font(.system(size: size, weight: .heavy, design: .rounded))
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
+                .accessibilityLabel("発車まで")
+                .accessibilityIdentifier("widget-countdown")
+            if (departure.delaySeconds ?? 0) > 0 {
+                Text("予定\n\(departure.train.time)")
+                    .font(.system(size: 9, weight: .medium)).monospacedDigit()
+                    .foregroundStyle(.secondary).fixedSize()
+                    .padding(.bottom, 3)
             }
         }
     }
@@ -625,58 +607,87 @@ struct BakuroWidgetContent: View {
     }
 
     private var compactContent: some View {
-        VStack(alignment: .leading, spacing: route == .bakurocho ? 3 : 6) {
+        VStack(alignment: .leading, spacing: 4) {
             stationHeader
-            if route == .bakurocho { liveHeader }
             if let next = departures.first {
                 trainSummary(next, primary: true)
-                Text(next.expectedDate, style: .timer)
-                    .font(.system(size: route == .bakurocho ? 24 : 29, weight: .heavy, design: .rounded))
-                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
-                if route.toeiRailway == nil, let second = departures.dropFirst().first {
-                    HStack(spacing: 4) {
-                        Text("次")
-                        Text(second.expectedDate, formatter: BakuroTimetable.timeFormatter).monospacedDigit()
-                        if (second.delaySeconds ?? 0) > 0 { Text(second.delayLabel).foregroundStyle(.orange) }
-                    }.font(.caption2).foregroundStyle(.secondary)
-                }
+                countdown(next, size: 29)
             } else {
                 Text("対象列車なし").font(.subheadline)
             }
-            if route.toeiRailway != nil { statusContent }
+            statusContent
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
+    private func statusBadge(_ title: String, symbol: String, color: Color) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: symbol).fixedSize()
+            Text(title).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .font(.system(size: 9, weight: .bold))
+        .foregroundStyle(color)
+        .padding(.horizontal, 5).padding(.vertical, 3)
+        .background(color.opacity(0.16), in: Capsule())
+        .accessibilityElement(children: .combine)
+    }
+
     private var statusContent: some View {
         HStack(alignment: .center, spacing: 5) {
-            if let status = validStatus {
+            if route == .bakurocho {
+                jrStatusContent
+            } else if let status = validStatus {
                 let presentation = status.presentation
-                HStack(spacing: 3) {
-                    Image(systemName: presentation == .normal ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    Text(presentation == .normal ? "15分以上の遅延なし" : "運行情報あり")
-                        .lineLimit(1).minimumScaleFactor(0.75)
-                }
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(presentation == .normal ? Color.green : presentation == .suspended ? Color.red : Color.yellow)
-                .padding(.horizontal, 5).padding(.vertical, 3)
-                .background((presentation == .normal ? Color.green : presentation == .suspended ? Color.red : Color.yellow).opacity(0.16), in: Capsule())
+                statusBadge(presentation == .normal ? "15分以上遅延なし" : "運行情報あり",
+                            symbol: presentation == .normal ? "checkmark.circle.fill" : "exclamationmark.triangle.fill",
+                            color: presentation == .normal ? .green : presentation == .suspended ? .red : .yellow)
                 if !compact && presentation != .normal {
                     Text(status.message).font(.system(size: 9)).lineLimit(1)
                 }
-                Text("\(status.generatedAt, formatter: BakuroTimetable.timeFormatter)")
-                    .font(.system(size: 9)).foregroundStyle(.secondary)
-                    .fixedSize()
+                Text(status.generatedAt, formatter: BakuroTimetable.timeFormatter)
+                    .font(.system(size: 9)).foregroundStyle(.secondary).fixedSize()
             } else {
-                Label("運行情報なし", systemImage: "questionmark.circle")
-                    .font(.system(size: 9, weight: .medium)).foregroundStyle(.secondary)
+                statusBadge("運行情報なし", symbol: "questionmark.circle", color: .secondary)
             }
+            Spacer(minLength: 0)
+
+        }
+        .padding(.trailing, 18)
+        .overlay(alignment: .trailing) {
+            Group {
+                if let refreshAction {
+                    Button(action: refreshAction) { Image(systemName: "arrow.clockwise") }
+                } else {
+                    Button(intent: RefreshServiceStatusIntent()) { Image(systemName: "arrow.clockwise") }
+                }
+            }
+            .font(.system(size: 10)).foregroundStyle(.secondary)
+            .buttonStyle(.plain).fixedSize().accessibilityLabel("運行情報を更新")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(validStatus.map { "都営運行情報: \($0.message)" } ?? "運行情報を取得できません")
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("widget-service-status")
     }
+
+    @ViewBuilder private var jrStatusContent: some View {
+        let message = liveStatus.lineText(at: referenceDate)
+        let normal = message == "平常運転"
+        let suspended = message?.contains("見合わせ") == true
+        let title = normal ? "平常運転" : suspended ? "運転見合わせ" : message != nil ? "運行情報あり" : liveStatus.label(at: referenceDate)
+        statusBadge(title,
+                    symbol: normal ? "checkmark.circle.fill" : message != nil ? "exclamationmark.triangle.fill" : "questionmark.circle",
+                    color: normal ? .green : suspended ? .red : message != nil ? .yellow : .secondary)
+            .accessibilityIdentifier("widget-live-status")
+        if !compact, let message, !normal {
+            Text(message).font(.system(size: 9)).lineLimit(1)
+        }
+        if let updated = liveStatus.fetchedAt {
+            Text(updated, formatter: BakuroTimetable.timeFormatter)
+                .font(.system(size: 9)).foregroundStyle(.secondary).fixedSize()
+        }
+
+    }
+
 }
 
 extension BakuroRoute {

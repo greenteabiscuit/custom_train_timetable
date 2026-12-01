@@ -231,20 +231,38 @@ final class custom_train_timetableTests: XCTestCase {
             minute: components.hour! * 60 + components.minute!, destination: "東京")
         let example = BakuroDeparture(train: train, date: scheduled, delaySeconds: 300)
         let departures = [example] + BakuroTimetable.nextDepartures(for: .bakurocho, after: scheduled, count: 2)
+        let formatter = ISO8601DateFormatter()
+        let statusJSON = try JSONSerialization.data(withJSONObject: [[
+            "odpt:railway": "odpt.Railway:Toei.Shinjuku",
+            "dc:date": formatter.string(from: now),
+            "dct:valid": formatter.string(from: now.addingTimeInterval(300)),
+            "odpt:trainInformationText": ["ja": "現在、１５分以上の遅延はありません。"]
+        ]])
+        let toeiStatus = try ToeiServiceStatus.parse(statusJSON, railway: "odpt.Railway:Toei.Shinjuku", now: now)
+        let toeiTrain = BakuroTrain(route: .bakuroyokoyama, day: day,
+            minute: train.minute, destination: "笹塚", express: true)
+        let toeiDepartures = [BakuroDeparture(train: toeiTrain, date: scheduled)]
+            + BakuroTimetable.nextDepartures(for: .bakuroyokoyama, after: scheduled, count: 2)
         for (name, width, compact) in [("small", 170.0, true), ("medium", 364.0, false)] {
-            let view = BakuroWidgetContent(route: .bakurocho,
-                departures: departures, compact: compact,
-                liveStatus: live, referenceDate: now)
-                .padding(16).frame(width: width, height: 170)
-                .background { BakuroWidgetBackground() }
-                .environment(\.colorScheme, .dark)
-            let renderer = ImageRenderer(content: view)
-            renderer.scale = 3
-            let rendered = try XCTUnwrap(renderer.uiImage)
-            let attachment = XCTAttachment(image: rendered)
-            attachment.name = "馬喰町-5分遅れ-" + name
-            attachment.lifetime = .keepAlways
-            add(attachment)
+            for (variant, route, rows, jr) in [
+                ("JR-5分遅れ", BakuroRoute.bakurocho, departures, live),
+                ("JR-未確認", BakuroRoute.bakurocho, departures.map { BakuroDeparture(train: $0.train, date: $0.date) }, JRLiveSnapshot.pending),
+                ("都営", BakuroRoute.bakuroyokoyama, toeiDepartures, JRLiveSnapshot.pending)
+            ] {
+                let view = BakuroWidgetContent(route: route,
+                    departures: rows, serviceStatus: toeiStatus, statusDate: now, compact: compact,
+                    liveStatus: jr, referenceDate: now, refreshAction: {})
+                    .padding(16).frame(width: width, height: 170)
+                    .background { BakuroWidgetBackground() }
+                    .environment(\.colorScheme, .dark)
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 3
+                let rendered = try XCTUnwrap(renderer.uiImage)
+                let attachment = XCTAttachment(image: rendered)
+                attachment.name = variant + "-統一レイアウト-" + name
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
         }
     }
 

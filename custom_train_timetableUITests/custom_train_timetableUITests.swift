@@ -53,7 +53,7 @@ final class custom_train_timetableUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["station-picker"].waitForExistence(timeout: 10))
         let status = app.staticTexts.matching(NSPredicate(format:
-            "label BEGINSWITH %@ OR label IN %@", "路線：", ["列車情報取得済み", "更新待ち", "取得できません", "認証エラー", "未設定"]))
+            "label BEGINSWITH %@ OR label IN %@", "路線：", ["平常運転", "運行情報あり", "運転見合わせ", "列車情報取得済み", "更新待ち", "取得できません", "認証エラー", "未設定"]))
         XCTAssertTrue(status.firstMatch.waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["遅延未確認"].firstMatch.exists || app.staticTexts["定刻"].firstMatch.exists ||
             app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "分遅れ")).firstMatch.exists)

@@ -77,3 +77,9 @@ but iOS controls delivery; its update button requests a new timeline. Timeline e
 expire reports at the source's validity deadline, and show **更新待ち** / **遅延未確認**
 when stale. This is periodically refreshed information, not a continuously streaming
 Home Screen display. The fetched time is shown beside the status.
+
+
+The JR and Toei widgets share one layout: station heading, expected/scheduled
+departure, service/day badges, countdown, and a bottom status badge with timestamp
+and refresh button. JR train-specific delay appears beside the service/day badges;
+when delayed, the original scheduled time appears next to the countdown.
