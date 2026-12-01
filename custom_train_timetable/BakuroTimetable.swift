@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import WidgetKit
 
 enum BakuroRoute: String, CaseIterable, Identifiable {
     case bakurocho = "馬喰町"
@@ -54,6 +55,13 @@ struct BakuroTrain: Hashable, Identifiable {
 struct BakuroDeparture: Identifiable {
     let train: BakuroTrain
     let date: Date
+    var delaySeconds: Int? = nil
+    var expectedDate: Date { date.addingTimeInterval(TimeInterval(delaySeconds ?? 0)) }
+    var delayLabel: String {
+        guard let delaySeconds else { return "遅延未確認" }
+        if delaySeconds == 0 { return "定刻" }
+        return delaySeconds < 60 ? "1分未満の遅れ" : "\(delaySeconds / 60)分遅れ"
+    }
     var id: String { "\(train.id)-\(date.timeIntervalSince1970)" }
 }
 
@@ -472,6 +480,9 @@ struct BakuroWidgetContent: View {
     var serviceStatus: ToeiServiceStatus? = nil
     var statusDate: Date = .now
     var compact = true
+    var liveStatus: JRLiveSnapshot = .pending
+    var referenceDate: Date = .now
+    var refreshAction: (() -> Void)? = nil
 
     private var validStatus: ToeiServiceStatus? {
         guard let status = serviceStatus, let railway = route.toeiRailway,
@@ -485,17 +496,39 @@ struct BakuroWidgetContent: View {
                 compactContent
             } else {
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .top, spacing: 14) {
-                        primaryContent
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        upcomingContent
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    }
+                HStack(alignment: .top, spacing: 14) {
+                    primaryContent
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    upcomingContent
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                }
                     if route.toeiRailway != nil { statusContent }
                 }
             }
         }
         .foregroundStyle(.primary)
+    }
+
+    private var liveHeader: some View {
+        HStack(spacing: 4) {
+            Text(liveStatus.label(at: referenceDate))
+                .lineLimit(1).minimumScaleFactor(0.75)
+            Spacer(minLength: 0)
+            if let updated = liveStatus.fetchedAt {
+                Text(updated, formatter: BakuroTimetable.timeFormatter).monospacedDigit()
+            }
+            Group {
+                if let refreshAction {
+                    Button(action: refreshAction) { Image(systemName: "arrow.clockwise") }
+                } else {
+                    Button(intent: RefreshJRDelayIntent()) { Image(systemName: "arrow.clockwise") }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("遅延情報を更新")
+        }
+        .font(.system(size: 9, weight: .medium)).foregroundStyle(.secondary)
+        .accessibilityIdentifier("widget-live-status")
     }
 
     private var stationHeader: some View {
@@ -513,13 +546,14 @@ struct BakuroWidgetContent: View {
     }
 
     private var primaryContent: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: route == .bakurocho ? 3 : 7) {
             stationHeader
+            if route == .bakurocho { liveHeader }
             if let next = departures.first {
                 trainSummary(next, primary: true)
                 Spacer(minLength: 0)
-                Text(next.date, style: .timer)
-                    .font(.system(size: 38, weight: .heavy, design: .rounded))
+                Text(next.expectedDate, style: .timer)
+                    .font(.system(size: route == .bakurocho ? 32 : 38, weight: .heavy, design: .rounded))
                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
                     .accessibilityLabel("発車まで")
                     .accessibilityIdentifier("widget-countdown")
@@ -550,7 +584,7 @@ struct BakuroWidgetContent: View {
     private func trainSummary(_ departure: BakuroDeparture, primary: Bool) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(departure.date, formatter: BakuroTimetable.timeFormatter)
+                Text(departure.expectedDate, formatter: BakuroTimetable.timeFormatter)
                     .font(.system(size: primary ? 16 : 15, weight: .bold, design: .rounded))
                     .monospacedDigit().fixedSize()
                 // A shared destination is already shown beside the first departure.
@@ -562,10 +596,23 @@ struct BakuroWidgetContent: View {
                 }
             }
             .foregroundStyle(primary ? .primary : .secondary)
-            HStack(spacing: 4) {
-                badge(route.isAirport ? "エアポート快特" : departure.train.express ? "急行" : route == .bakurocho ? "快速" : "各停",
-                      color: departure.train.express ? Color(red: 0.48, green: 0.48, blue: 1) : .primary)
-                badge(departure.train.day.rawValue, color: .secondary)
+            if route == .bakurocho {
+                HStack(spacing: 4) {
+                    Text(departure.delayLabel)
+                        .foregroundStyle((departure.delaySeconds ?? 0) > 0 ? .orange : .secondary)
+                    if (departure.delaySeconds ?? 0) > 0 {
+                        Text("予定 \(departure.train.time)").foregroundStyle(.secondary)
+                    }
+                }
+                .font(.system(size: 10, weight: .semibold))
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .accessibilityIdentifier("train-delay")
+            } else {
+                HStack(spacing: 4) {
+                    badge(route.isAirport ? "エアポート快特" : departure.train.express ? "急行" : "各停",
+                          color: departure.train.express ? Color(red: 0.48, green: 0.48, blue: 1) : .primary)
+                    badge(departure.train.day.rawValue, color: .secondary)
+                }
             }
         }
     }
@@ -578,17 +625,19 @@ struct BakuroWidgetContent: View {
     }
 
     private var compactContent: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: route == .bakurocho ? 3 : 6) {
             stationHeader
+            if route == .bakurocho { liveHeader }
             if let next = departures.first {
                 trainSummary(next, primary: true)
-                Text(next.date, style: .timer)
-                    .font(.system(size: 29, weight: .heavy, design: .rounded))
+                Text(next.expectedDate, style: .timer)
+                    .font(.system(size: route == .bakurocho ? 24 : 29, weight: .heavy, design: .rounded))
                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
                 if route.toeiRailway == nil, let second = departures.dropFirst().first {
                     HStack(spacing: 4) {
                         Text("次")
-                        Text(second.date, formatter: BakuroTimetable.timeFormatter).monospacedDigit()
+                        Text(second.expectedDate, formatter: BakuroTimetable.timeFormatter).monospacedDigit()
+                        if (second.delaySeconds ?? 0) > 0 { Text(second.delayLabel).foregroundStyle(.orange) }
                     }.font(.caption2).foregroundStyle(.secondary)
                 }
             } else {
@@ -629,7 +678,6 @@ struct BakuroWidgetContent: View {
         .accessibilityIdentifier("widget-service-status")
     }
 }
-
 
 extension BakuroRoute {
     var toeiRailway: String? {

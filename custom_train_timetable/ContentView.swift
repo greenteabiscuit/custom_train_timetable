@@ -11,6 +11,8 @@ import WidgetKit
 struct ContentView: View {
     @AppStorage("bakuroRoute") private var routeName = BakuroRoute.bakuroyokoyama.rawValue
     @State private var selection = BakuroDaySelection.automatic
+    @State private var live: JRLiveSnapshot = .pending
+    @State private var refreshing = false
     @State private var serviceStatus: ToeiServiceStatus?
     @State private var statusLoading = false
     @Environment(\.scenePhase) private var scenePhase
@@ -35,6 +37,14 @@ struct ContentView: View {
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
             }
         }
+        .task(id: "jr-\(routeName)-\(scenePhase == .active)") {
+            guard route == .bakurocho, scenePhase == .active else { return }
+            while !Task.isCancelled {
+                await refreshLiveStatus()
+                do { try await Task.sleep(for: .seconds(60)) } catch { return }
+            }
+        }
+        .refreshable { await refreshLiveStatus() }
     }
 
     @MainActor private func refreshStatus(for requestedRoute: BakuroRoute) async {
@@ -49,6 +59,13 @@ struct ContentView: View {
             guard !Task.isCancelled, route == requestedRoute else { return }
             serviceStatus = nil
         }
+    }
+
+    @MainActor private func refreshLiveStatus() async {
+        guard route == .bakurocho, !refreshing else { return }
+        refreshing = true
+        live = await JRLiveService.shared.fetch()
+        refreshing = false
     }
 
     private func timetable(at now: Date) -> some View {
@@ -85,13 +102,41 @@ struct ContentView: View {
             }
             Section("ウィジェット") {
                 BakuroWidgetContent(route: route,
-                    departures: BakuroTimetable.nextDepartures(for: route, after: now, count: 3),
-                    serviceStatus: serviceStatus, statusDate: now, compact: false)
+                    departures: live.nextDepartures(for: route, after: now, count: 3),
+                    serviceStatus: serviceStatus, statusDate: now, compact: false,
+                    liveStatus: live, referenceDate: now, refreshAction: { Task { await refreshLiveStatus() } })
                     .padding(12).frame(height: 160)
                     .background { BakuroWidgetBackground().clipShape(RoundedRectangle(cornerRadius: 20)) }
                     .environment(\.colorScheme, .dark)
                 Text("ホーム画面でウィジェットを追加し、長押し →「ウィジェットを編集」→ 駅を選択。市ヶ谷・馬喰町・馬喰横山を選べます。")
                     .font(.footnote).foregroundStyle(.secondary)
+            }
+            if route == .bakurocho {
+                Section("運行情報") {
+                    HStack {
+                        Text(live.label(at: now))
+                        Spacer()
+                        Button {
+                            Task { await refreshLiveStatus() }
+                        } label: {
+                            Label("更新", systemImage: "arrow.clockwise")
+                        }
+                        .disabled(refreshing)
+                        .accessibilityIdentifier("refresh-delay")
+                    }
+                    if let failure = live.failure {
+                        Text(failure.explanation).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    if let updated = live.fetchedAt {
+                        Text("取得時刻：\(updated, formatter: BakuroTimetable.timeFormatter)")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Text("発車時刻は遅れを反映した目安です。列車を特定できない場合は「遅延未確認」と表示します。ホーム画面はiOSによって更新間隔が変わるため、更新ボタンで再確認してください。")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Text("出典：公共交通オープンデータセンター（JR東日本・JR東日本アイステイションズ）")
+                        .font(.caption2).foregroundStyle(.secondary)
+                    Link("JR東日本の公式運行情報", destination: URL(string: "https://traininfo.jreast.co.jp/train_info/line.aspx?gid=1&lineid=sobuline_rapidservice")!)
+                }
             }
             Section {
                 Picker("ダイヤ", selection: $selection) {

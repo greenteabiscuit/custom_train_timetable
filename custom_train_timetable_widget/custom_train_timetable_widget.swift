@@ -497,8 +497,10 @@ struct Provider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: ConfigurationAppIntent, in context: Context) async -> SimpleEntry {
+        let live = configuration.selectedStation.id == BakuroRoute.bakurocho.rawValue && !context.isPreview
+            ? await JRLiveService.shared.fetch() : .pending
         let status = await fetchStatus(for: configuration)
-        if let entry = bakuroEntry(at: Date(), configuration: configuration, status: status) { return entry }
+        if let entry = bakuroEntry(at: Date(), configuration: configuration, status: status, live: live) { return entry }
         return SimpleEntry(date: Date(), configuration: configuration, id: "東十条", origin: "東十条", departure: "東十条", dayType: .weekend)
     }
 
@@ -509,21 +511,40 @@ struct Provider: AppIntentTimelineProvider {
     }
 
     private func bakuroEntry(at date: Date, configuration: ConfigurationAppIntent,
-                             status: ToeiServiceStatus? = nil) -> SimpleEntry? {
+                             status: ToeiServiceStatus? = nil, live: JRLiveSnapshot = .pending) -> SimpleEntry? {
         guard let route = BakuroRoute(rawValue: configuration.selectedStation.id) else { return nil }
-        let departures = BakuroTimetable.nextDepartures(for: route, after: date, count: 3)
+        let departures = live.nextDepartures(for: route, after: date, count: 3)
         let day = departures.first?.train.day ?? BakuroTimetable.dayType(on: BakuroTimetable.serviceDay(at: date))
         return SimpleEntry(date: date, configuration: configuration, id: route.rawValue,
             closestDate: departures.first?.date, secondClosestDate: departures.dropFirst().first?.date,
             origin: departures.first?.train.label ?? "", departure: route.rawValue,
             dayType: day == .weekday ? .weekday : .weekend, bakuroDepartures: departures,
-            serviceStatus: status)
+            serviceStatus: status, liveStatus: live)
     }
     
     func timeline(for configuration: ConfigurationAppIntent, in context: Context) async -> Timeline<SimpleEntry> {
+        let live = configuration.selectedStation.id == BakuroRoute.bakurocho.rawValue
+            ? await JRLiveService.shared.fetch() : .pending
         let currentDate = Date()
         let seconds = Calendar.current.component(.second, from: currentDate)
         let startDate = Calendar.current.date(byAdding: .second, value: -seconds, to: currentDate)!
+        if configuration.selectedStation.id == BakuroRoute.bakurocho.rawValue {
+            // Expire a report at its stated validity, even if iOS postpones the next fetch.
+            var dates = Set((0...60).map { startDate.addingTimeInterval(Double($0 * 60)) }.filter { $0 >= currentDate })
+            dates.insert(currentDate)
+            for report in live.trains {
+                for expiry in [JRData.date(report.valid), JRData.date(report.issued)?.addingTimeInterval(300)] {
+                    if let expiry, expiry > currentDate, expiry < currentDate.addingTimeInterval(3600) { dates.insert(expiry) }
+                }
+            }
+            for info in live.information {
+                for expiry in [JRData.date(info.valid), JRData.date(info.issued)?.addingTimeInterval(300)] {
+                    if let expiry, expiry > currentDate, expiry < currentDate.addingTimeInterval(3600) { dates.insert(expiry) }
+                }
+            }
+            let entries = dates.sorted().compactMap { bakuroEntry(at: $0, configuration: configuration, live: live) }
+            return Timeline(entries: entries, policy: .after(currentDate.addingTimeInterval(5 * 60)))
+        }
         let status = await fetchStatus(for: configuration)
         // Include an exact expiry entry so cached information is never presented as current.
         var dates = (0 ..< 60).map {
@@ -617,6 +638,7 @@ struct SimpleEntry: TimelineEntry {
     let dayType: DayType
     var bakuroDepartures: [BakuroDeparture]? = nil
     var serviceStatus: ToeiServiceStatus? = nil
+    var liveStatus: JRLiveSnapshot = .pending
 }
 
 struct custom_train_timetable_widgetEntryView : View {
@@ -627,7 +649,8 @@ struct custom_train_timetable_widgetEntryView : View {
         Group {
             if let route = BakuroRoute(rawValue: entry.id), let departures = entry.bakuroDepartures {
                 BakuroWidgetContent(route: route, departures: departures, serviceStatus: entry.serviceStatus,
-                                    statusDate: entry.date, compact: family == .systemSmall)
+                                    statusDate: entry.date, compact: family == .systemSmall,
+                                    liveStatus: entry.liveStatus, referenceDate: entry.date)
                     .widgetURL(URL(string: "custom-timetable://station/\(route.path)"))
                     .environment(\.colorScheme, .dark)
             } else {

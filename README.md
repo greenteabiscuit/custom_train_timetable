@@ -38,3 +38,42 @@ The app displays Toei line-wide service status for Shinjuku and Asakusa routes.
 It refreshes while open and shows unavailable if the response is missing, expired, or inaccessible.
 Source: [Toei / Public Transportation Open Data Center](https://ckan.odpt.org/dataset/r_train_status-toei), CC BY 4.0.
 The widget also displays Toei line status and its update time. WidgetKit controls refresh timing; expired information is marked unavailable. Departure times remain scheduled times.
+
+Added on 2026-12-02: Japanese live delay information for **馬喰町 → 東京止まり**.
+The app and small/medium widgets display **5分遅れ**, **定刻**, or **遅延未確認**.
+A matched delay updates the estimated departure and countdown, and a delayed train
+remains visible after its original scheduled departure until its estimate passes.
+The original scheduled time remains visible when delayed. Other routes keep their
+offline schedules.
+
+The implementation matches a departure by service day/calendar, station, direction,
+Tokyo destination, scheduled minute, and train ID/number from ODPT StationTimetable
+and Train. The line-level status is separately labelled **路線：平常運転**; it never
+implies that a specific train has zero delay. Missing, expired, ambiguous, or failed
+reports remain unconfirmed. Freshness checks use `dc:date`, `dct:valid`, and a maximum
+age of five minutes. Past Shin-Nihombashi/Tokyo locations cannot supply boardable
+Bakurocho estimates.
+
+Data comes from the [JR East train location dataset](https://ckan.odpt.org/en/dataset/jreast__r_train_location)
+and [JR East i-Stations operation information](https://ckan.odpt.org/en/dataset/jr-train-status-information-by-jr-east-i-stations),
+under the Challenge 2026 limited license and specific terms. Check those terms
+before distributing an app. JSON endpoints use `https://api-challenge.odpt.org/api/v4/`;
+the ordinary ODPT Center token does not authorize these JR feeds.
+
+Personal build setup (run again after changing the token, then rebuild):
+
+```sh
+python3 scripts/configure-odpt.py /path/to/odpt_access_key.txt
+```
+
+This generates `.local/ODPTConfiguration.plist`, ignored by Git and copied into
+both the app and widget bundles. The token is never printed or included in tracked
+source. This is for a personal installed build; do not distribute a bundle containing
+your personal token. Generate this local file before building a fresh checkout.
+
+The app fetches every 60 seconds while its JR screen is active, with pull-to-refresh
+and an update button. The widget requests an automatic refresh after 5 minutes,
+but iOS controls delivery; its update button requests a new timeline. Timeline entries
+expire reports at the source's validity deadline, and show **更新待ち** / **遅延未確認**
+when stale. This is periodically refreshed information, not a continuously streaming
+Home Screen display. The fetched time is shown beside the status.

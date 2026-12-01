@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+        D2B000012026120200000001 /* JRLiveStatus.swift in App Sources */ = {isa = PBXBuildFile; fileRef = D2B000012026120200000003; };
+        D2B000012026120200000002 /* JRLiveStatus.swift in Widget Sources */ = {isa = PBXBuildFile; fileRef = D2B000012026120200000003; };
+        D2B000012026120200000004 /* ODPTConfiguration.plist in App Resources */ = {isa = PBXBuildFile; fileRef = D2B000012026120200000006; };
+        D2B000012026120200000005 /* ODPTConfiguration.plist in Widget Resources */ = {isa = PBXBuildFile; fileRef = D2B000012026120200000006; };
 		B2B000012026110200000001 /* BakuroTimetable.swift in App Sources */ = {isa = PBXBuildFile; fileRef = B2B000012026110200000003 /* BakuroTimetable.swift */; };
 		B2B000012026110200000002 /* BakuroTimetable.swift in Widget Sources */ = {isa = PBXBuildFile; fileRef = B2B000012026110200000003 /* BakuroTimetable.swift */; };
 		59235DD72B457AD80099CA01 /* custom_train_timetableApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59235DD62B457AD80099CA01 /* custom_train_timetableApp.swift */; };
@@ -65,6 +69,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+        D2B000012026120200000003 /* JRLiveStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JRLiveStatus.swift; sourceTree = "<group>"; };
+        D2B000012026120200000006 /* ODPTConfiguration.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = .local/ODPTConfiguration.plist; sourceTree = SOURCE_ROOT; };
 		B2B000012026110200000003 /* BakuroTimetable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BakuroTimetable.swift; sourceTree = "<group>"; };
 		59235DD32B457AD80099CA01 /* custom_train_timetable.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = custom_train_timetable.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		59235DD62B457AD80099CA01 /* custom_train_timetableApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = custom_train_timetableApp.swift; sourceTree = "<group>"; };
@@ -149,6 +155,8 @@
 			children = (
 				59235DD62B457AD80099CA01 /* custom_train_timetableApp.swift */,
 				59235DD82B457AD80099CA01 /* ContentView.swift */,
+                D2B000012026120200000003 /* JRLiveStatus.swift */,
+                D2B000012026120200000006 /* ODPTConfiguration.plist */,
 				B2B000012026110200000003 /* BakuroTimetable.swift */,
 				59235DDA2B457AD90099CA01 /* Assets.xcassets */,
 				59235DDC2B457AD90099CA01 /* Preview Content */,
@@ -331,6 +339,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				59235DDE2B457AD90099CA01 /* Preview Assets.xcassets in Resources */,
+                D2B000012026120200000004 /* ODPTConfiguration.plist in App Resources */,
 				59235DDB2B457AD90099CA01 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -353,6 +362,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                D2B000012026120200000005 /* ODPTConfiguration.plist in Widget Resources */,
 				59235E142B457B120099CA01 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -365,6 +375,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				59235DD92B457AD80099CA01 /* ContentView.swift in Sources */,
+                D2B000012026120200000001 /* JRLiveStatus.swift in App Sources */,
 				B2B000012026110200000001 /* BakuroTimetable.swift in App Sources */,
 				59235DD72B457AD80099CA01 /* custom_train_timetableApp.swift in Sources */,
 			);
@@ -393,6 +404,7 @@
 			files = (
 				59235E0E2B457B100099CA01 /* custom_train_timetable_widgetLiveActivity.swift in Sources */,
 				59235E122B457B100099CA01 /* AppIntent.swift in Sources */,
+                D2B000012026120200000002 /* JRLiveStatus.swift in Widget Sources */,
 				B2B000012026110200000002 /* BakuroTimetable.swift in Widget Sources */,
 				59235E102B457B100099CA01 /* custom_train_timetable_widget.swift in Sources */,
 				59235E0C2B457B100099CA01 /* custom_train_timetable_widgetBundle.swift in Sources */,
